@@ -1,0 +1,120 @@
+{
+	"rules": [
+		{
+		"id": "RULE_001",
+		"name": "High Transaction Amount",
+		"description": "Transaction amount significantly exceeds the typical per-transaction threshold of ₹50,000 INR, which may indicate account takeover or large-scale unauthorized transfer.",
+		"field": "amount",
+		"operator": "greater_than",
+		"threshold": 50000.00,
+		"risk_weight": 12,
+		"category": "Amount Anomaly",
+		"severity": "HIGH"
+		},
+		{
+		"id": "RULE_002",
+		"name": "Foreign / Cross-Border Transaction",
+		"description": "Transaction originates from or is directed to a country that differs from the account holder's registered home country, flagging potential cross-border fraud or unauthorized use.",
+		"field": "is_foreign_transaction",
+		"operator": "equals",
+		"threshold": true,
+		"risk_weight": 11,
+		"category": "Geographic Anomaly",
+		"severity": "MEDIUM"
+		},
+		{
+		"id": "RULE_003",
+		"name": "Rapid Succession Transactions",
+		"description": "Multiple transactions are recorded within an unusually short time window (e.g., multiple debits within 5 minutes), consistent with card-cloning or automated fraud attacks.",
+		"field": "rapid_succession",
+		"operator": "equals",
+		"threshold": true,
+		"risk_weight": 15,
+		"category": "Velocity Anomaly",
+		"severity": "HIGH"
+		},
+		{
+		"id": "RULE_004",
+		"name": "High-Risk Merchant Category",
+		"description": "Transaction is associated with merchant categories historically linked to elevated fraud rates, such as online gambling, crypto exchanges, wire transfers, or adult content platforms.",
+		"field": "merchant_category",
+		"operator": "in_list",
+		"threshold": ["Gambling", "Crypto Exchange", "Wire Transfer", "Adult Content", "Pawn Shop", "Money Service"],
+		"risk_weight": 15,
+		"category": "Merchant Risk",
+		"severity": "HIGH"
+		},
+		{
+		"id": "RULE_005",
+		"name": "Unusual Transaction Hour",
+		"description": "Transaction is initiated during atypical hours (midnight to 5 AM local time), which deviates from the account holder's established behavioural baseline.",
+		"field": "transaction_hour",
+		"operator": "in_range",
+		"threshold": [0, 5],
+		"risk_weight": 7,
+		"category": "Temporal Anomaly",
+		"severity": "LOW"
+		},
+		{
+		"id": "RULE_006",
+		"name": "New or Unrecognised Device",
+		"description": "Transaction is performed from a device fingerprint that has not been previously associated with this account, suggesting potential unauthorized access.",
+		"field": "new_device",
+		"operator": "equals",
+		"threshold": true,
+		"risk_weight": 9,
+		"category": "Device Anomaly",
+		"severity": "MEDIUM"
+		},
+		{
+		"id": "RULE_007",
+		"name": "Account Age Below Threshold",
+		"description": "Transaction involves an account that was opened fewer than 30 days ago, consistent with synthetic identity fraud or mule account patterns.",
+		"field": "account_age_days",
+		"operator": "less_than",
+		"threshold": 30,
+		"risk_weight": 9,
+		"category": "Account Risk",
+		"severity": "MEDIUM"
+		},
+		{
+		"id": "RULE_008",
+		"name": "Failed Authentication Attempt",
+		"description": "One or more failed authentication attempts preceded this transaction, which may indicate credential stuffing or brute-force attacks against the account.",
+		"field": "failed_auth_attempts",
+		"operator": "greater_than",
+		"threshold": 0,
+		"risk_weight": 9,
+		"category": "Authentication Anomaly",
+		"severity": "HIGH"
+		},
+		{
+		"id": "RULE_009",
+		"name": "Account Previously Flagged for Fraud",
+		"description": "The account associated with this transaction has been previously flagged or confirmed for fraudulent activity, significantly elevating the risk profile of any new transaction.",
+		"field": "previous_fraud_flag",
+		"operator": "equals",
+		"threshold": true,
+		"risk_weight": 8,
+		"category": "Account History",
+		"severity": "HIGH"
+		},
+		{
+		"id": "RULE_010",
+		"name": "Amount Exceeds 3x Account Average",
+		"description": "Transaction amount is more than three times the account holder's established average transaction amount, indicating a significant deviation from normal spending behaviour.",
+		"field": "amount",
+		"operator": "exceeds_multiple_of",
+		"threshold": 3,
+		"reference_field": "avg_transaction_amount",
+		"risk_weight": 5,
+		"category": "Behavioural Deviation",
+		"severity": "MEDIUM"
+		}
+	],
+	"risk_thresholds": {
+		"legitimate_max": 25,
+		"suspicious_max": 60,
+		"likely_fraud_min": 61
+	}
+}
