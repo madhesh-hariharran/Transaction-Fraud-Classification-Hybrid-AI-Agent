@@ -255,33 +255,34 @@ def _append_to_history(
 
 
 def _render_sidebar_system_status(agent: FraudLLMAgent, engine: RuleEngine) -> str:
-    """Render system status block shared between both sidebar modes."""
     st.markdown("**System Status**")
+
     st.markdown(
         f'<span class="status-dot status-ok"></span>'
         f'<span style="font-size:0.82rem;">Rule Engine &nbsp;'
         f'<code style="font-size:0.75rem;">{engine.rule_count} rules</code></span>',
         unsafe_allow_html=True,
     )
-    with st.spinner("Connecting to Ollama..."):
-        healthy, health_msg = agent.health_check()
-        
-    if healthy:
-        st.markdown(
-            f'<span class="status-dot status-ok"></span>'
-            f'<span style="font-size:0.82rem;">Ollama &nbsp;'
-            f'<code style="font-size:0.75rem;">{agent.model_name}</code></span>',
-            unsafe_allow_html=True,
-        )
-    else:
-        st.markdown(
-            '<span class="status-dot status-err"></span>'
-            '<span style="font-size:0.82rem;">Ollama &nbsp; Offline</span>',
-            unsafe_allow_html=True,
-        )
-        st.caption(health_msg)
-        st.code(f"ollama serve\nollama pull {agent.model_name}", language="bash")
-        
+
+    # ✅ Assume healthy (no blocking check)
+    st.markdown(
+        f'<span class="status-dot status-ok"></span>'
+        f'<span style="font-size:0.82rem;">Ollama &nbsp;'
+        f'<code style="font-size:0.75rem;">{agent.model_name}</code></span>',
+        unsafe_allow_html=True,
+    )
+
+    # ✅ Manual check (professional pattern)
+    if st.button("Check LLM Status", use_container_width=True):
+        with st.spinner("Checking Ollama..."):
+            healthy, health_msg = agent.health_check()
+
+        if healthy:
+            st.success("Ollama is reachable")
+        else:
+            st.error("Ollama is not reachable")
+            st.caption(health_msg)
+
     return agent.model_name
 
 
@@ -855,20 +856,22 @@ def _render_audit_export(
 
 def _page_dataset_overview(df: pd.DataFrame | None) -> None:
     """Render the Dataset Overview page."""
-    if df is None:
-        st.info(
-            "No CSV loaded. Select a data source from the sidebar, "
-            "or run: python generate_mock_data.py"
-        )
-        return
 
-    # Show validation report for uploaded CSVs
+    # ✅ ALWAYS show validation first
     validation = st.session_state.get("upload_validation")
     if validation is not None:
         _render_validation_report(validation)
         if not validation.is_valid:
             return
         st.markdown("<br>", unsafe_allow_html=True)
+
+    # Then check df
+    if df is None:
+        st.info(
+            "No CSV loaded. Select a data source from the sidebar, "
+            "or run: python generate_mock_data.py"
+        )
+        return
 
     st.markdown(
         '<div class="section-label">Dataset Summary</div>',

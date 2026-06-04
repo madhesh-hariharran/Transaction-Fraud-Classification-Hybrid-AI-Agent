@@ -69,6 +69,7 @@ class FraudLLMAgent:
         self._base_url = base_url
         self._temperature = temperature
         self._timeout = timeout
+        self.engine = engine
         
         self._llm: ChatOllama | None = None
         self._agent = None
@@ -177,8 +178,10 @@ TRANSACTION DETAILS:
                 reasoning_text = output_text.replace("REASONING:", "").strip()
 
             if action.lower() in reasoning_text.lower():
-                 reasoning_text = reasoning_text.replace(action, "").replace("Recommend Temporary Block Pending Review", "").strip(" .-,") + "."
-
+                # Case-insensitive removal
+                import re
+                reasoning_text = re.sub(re.escape(action), "", reasoning_text, flags=re.IGNORECASE)
+                reasoning_text = reasoning_text.strip(" .-,") + "."
             triggered_names = [r.name for r in rule_result.triggered_rules]
             key_risk_factors = triggered_names if triggered_names else ["No rule-based risk factors identified"]
 

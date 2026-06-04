@@ -1,3 +1,24 @@
+"""
+ui/styles.py
+~~~~~~~~~~~~
+Centralised CSS for the Fraud Detection AI Agent Streamlit UI.
+
+All colors are defined as CSS custom properties in :root so that
+the entire color scheme can be updated by editing the variables
+block alone. No colors are hardcoded elsewhere in the stylesheet.
+
+To retheme: edit the values inside the :root { } block only.
+"""
+
+# ---------------------------------------------------------------------------
+# Color tokens — edit these to retheme the entire app
+# ---------------------------------------------------------------------------
+
+# These map to the CSS custom properties defined in :root below.
+# They are also imported by app.py for use in Python-side inline styles
+# (Plotly charts, classification banners, etc.) so both CSS and Python
+# stay in sync from a single source of truth.
+
 COLORS = {
     # Brand / structural
     "header_bg": "#0f1f2e",
@@ -77,10 +98,21 @@ COLORS = {
 
 
 def get_css() -> str:
+    """Return the complete CSS string for the Streamlit application.
+
+    All color values are sourced from the COLORS dict above via CSS custom
+    properties, so only the :root block needs to change to retheme the app.
+
+    Returns:
+        A string of CSS ready to pass to st.markdown with unsafe_allow_html=True.
+    """
     c = COLORS
     return f"""
     <style>
-    
+    /* =========================================================
+       COLOR TOKENS
+       Edit only this block to retheme the entire application.
+       ========================================================= */
     :root {{
         --header-bg:              {c['header_bg']};
         --header-accent:          {c['header_accent']};
@@ -127,8 +159,9 @@ def get_css() -> str:
         --history-meta-text:      {c['history_meta_text']};
     }}
 
-
-
+    /* =========================================================
+       BASE
+       ========================================================= */
     html, body, [class*="css"] {{
         font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
         font-size: 14px;
@@ -138,8 +171,9 @@ def get_css() -> str:
     [data-testid="stDataFrame"] {{ font-size: 0.82rem; }}
     footer {{ visibility: hidden; }}
 
-
-
+    /* =========================================================
+       HEADER
+       ========================================================= */
     .app-header {{
         background: var(--header-bg);
         border-bottom: 3px solid var(--header-accent);
@@ -161,8 +195,11 @@ def get_css() -> str:
         letter-spacing: 0.2px;
     }}
 
-
-
+    /* =========================================================
+       NAVIGATION BAR
+       Scoped tightly to the first stRadio inside stMainBlockContainer
+       so it does not affect the sidebar CSV radio or any other radio.
+       ========================================================= */
     [data-testid="stMainBlockContainer"] > div > div > div > div[data-testid="stRadio"] > div {{
         flex-direction: row !important;
         gap: 0px !important;
@@ -194,8 +231,9 @@ def get_css() -> str:
         display: none !important;
     }}
 
-
-
+    /* =========================================================
+       SIDEBAR
+       ========================================================= */
     [data-testid="stSidebar"] {{
         background: var(--sidebar-bg);
     }}
@@ -210,8 +248,9 @@ def get_css() -> str:
         color: var(--sidebar-heading) !important;
     }}
 
-
-
+    /* =========================================================
+       SECTION LABEL
+       ========================================================= */
     .section-label {{
         font-size: 0.72rem;
         font-weight: 600;
@@ -223,8 +262,9 @@ def get_css() -> str:
         margin-bottom: 12px;
     }}
 
-
-
+    /* =========================================================
+       STAT CARDS
+       ========================================================= */
     .stat-card {{
         background: var(--surface);
         border: 1px solid var(--border);
@@ -246,8 +286,9 @@ def get_css() -> str:
         margin-top: 3px;
     }}
 
-
-
+    /* =========================================================
+       FORM SECTIONS (Manual Entry)
+       ========================================================= */
     .form-section {{
         background: var(--surface-subtle);
         border: 1px solid var(--border);
@@ -280,9 +321,10 @@ def get_css() -> str:
         color: var(--text-primary);
         margin-bottom: 4px;
     }}
-    
-    
-    
+
+    /* =========================================================
+       RESULT BANNER
+       ========================================================= */
     .result-banner {{
         border-radius: 6px;
         padding: 16px 20px;
@@ -300,8 +342,9 @@ def get_css() -> str:
         color: var(--text-secondary);
     }}
 
-
-
+    /* =========================================================
+       RULE CARDS
+       ========================================================= */
     .rule-card {{
         background: var(--surface-subtle);
         border: 1px solid var(--border);
@@ -330,8 +373,9 @@ def get_css() -> str:
         text-transform: uppercase;
     }}
 
-
-
+    /* =========================================================
+       ACTION BOX
+       ========================================================= */
     .action-box {{
         border-radius: 6px;
         padding: 14px 16px;
@@ -350,8 +394,9 @@ def get_css() -> str:
         font-weight: 700;
     }}
 
-
-
+    /* =========================================================
+       DISCLAIMER
+       ========================================================= */
     .disclaimer {{
         background: var(--surface-subtle);
         border: 1px solid var(--border);
@@ -371,8 +416,9 @@ def get_css() -> str:
         letter-spacing: 0.5px;
     }}
 
-
-
+    /* =========================================================
+       STATUS DOTS
+       ========================================================= */
     .status-dot {{
         display: inline-block;
         width: 8px;
@@ -384,15 +430,18 @@ def get_css() -> str:
     .status-ok  {{ background: var(--status-ok); }}
     .status-err {{ background: var(--status-err); }}
 
-
-
+    /* =========================================================
+       TIMING ROW
+       ========================================================= */
     .timing-row {{
         font-size: 0.72rem;
         color: var(--timing-text);
         margin-top: 4px;
     }}
 
-    
+    /* =========================================================
+       HISTORY CARDS (sidebar)
+       ========================================================= */
     .history-item {{
         background: var(--sidebar-card-bg);
         border: 1px solid var(--sidebar-border);

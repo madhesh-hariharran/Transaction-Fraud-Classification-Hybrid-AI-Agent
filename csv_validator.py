@@ -93,7 +93,7 @@ class ValidationIssue:
         """Return True if this issue blocks analysis."""
         return self.severity == "error"
 
-    @property   
+    @property
     def row_summary(self) -> str:
         """Return a compact row reference string for display.
 
